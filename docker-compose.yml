@@ -1,0 +1,67 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - PYTHONUNBUFFERED=1
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  sandbox-python:
+    build:
+      context: ./docker/python
+      dockerfile: Dockerfile
+    image: recursion-viz-python:latest
+    profiles:
+      - sandbox
+
+  sandbox-node:
+    build:
+      context: ./docker/node
+      dockerfile: Dockerfile
+    image: recursion-viz-node:latest
+    profiles:
+      - sandbox
+
+  sandbox-java:
+    build:
+      context: ./docker/java
+      dockerfile: Dockerfile
+    image: recursion-viz-java:latest
+    profiles:
+      - sandbox
+
+  sandbox-cpp:
+    build:
+      context: ./docker/cpp
+      dockerfile: Dockerfile
+    image: recursion-viz-cpp:latest
+    profiles:
+      - sandbox
+
+networks:
+  app-network:
+    driver: bridge
